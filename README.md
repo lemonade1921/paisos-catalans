@@ -11,7 +11,9 @@ Sense connexió, sense comptes i sense que les teves dades surtin del telèfon.
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-9A4521)
 ![Sense Internet](https://img.shields.io/badge/permís_d'Internet-cap-9A4521)
 
-[**Baixa l'APK**](https://github.com/lemonade1921/paisos-catalans/releases/latest)
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/lemonade1921/paisos-catalans"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Aconsegueix-la a Obtainium" height="56"></a>
+
+o [**baixa l'APK**](https://github.com/lemonade1921/paisos-catalans/releases/latest)
 
 </div>
 
@@ -40,13 +42,17 @@ Tota l'app és en català i fa servir Material 3 Expressive.
 
 ## Instal·lació
 
+**Amb [Obtainium](https://github.com/ImranR98/Obtainium) (recomanat).** Toca el botó *Obtainium* de dalt des del
+telèfon, o afegeix-hi `https://github.com/lemonade1921/paisos-catalans`. Obtainium instal·la l'APK de la darrera versió
+i t'avisa quan n'hi ha una de nova.
+
+**A mà.**
 1. Obre la [darrera versió](https://github.com/lemonade1921/paisos-catalans/releases/latest) des del telèfon i baixa
    el fitxer `paisos-catalans-vX.Y.Z.apk`.
 2. Obre'l. Si Android t'ho demana, permet instal·lar apps des del navegador o del gestor de fitxers.
-3. Per actualitzar, instal·la l'APK nou per sobre: totes les versions es signen amb la mateixa clau i
-   les teves dades es mantenen.
 
-Cal Android 10 o posterior.
+Totes les versions es signen amb la mateixa clau, així que les actualitzacions s'instal·len per sobre i les teves dades
+es mantenen. Cal Android 10 o posterior. Funciona en sistemes sense serveis de Google (GrapheneOS, LineageOS, /e/OS…).
 
 ## Privadesa
 
