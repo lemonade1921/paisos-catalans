@@ -26,7 +26,7 @@ EXCLOSOS = {"AL"}    # l'Alguer: massa lluny per a una icona
 FONS = "#9A4521"
 SILUETA = "#F1E48A"
 VIEW = 108           # icona adaptativa: 108 × 108 dp
-CAIXA = 66           # la silueta cap dins d'aquesta caixa (zona segura: cercle de 66 dp)
+CAIXA = 54           # la silueta, en diagonal, cap dins del cercle segur de 66 dp (radi 33)
 AREA_MINIMA = 0.004  # graus²: illots massa petits per veure's (Cabrera, Dragonera...)
 
 

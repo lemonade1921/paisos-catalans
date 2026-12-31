@@ -201,6 +201,7 @@ TERRITORIS = [
         "extractes": ["europe/spain/islas-baleares"],
         "limit": {"ISO3166-2": "ES-IB"},
         "codi": ("ine:municipio", ("07",)),
+        "esperats": 67,
         "comarques": "illes",
     },
     {
@@ -534,6 +535,7 @@ def descarrega_territori(t: dict, cache: str):
     clau_codi, prefixos = t.get("codi", (None, ()))
 
     municipis = []
+    descartats = []  # admin_level correcte però sense codi oficial (per diagnosticar)
     for tags, g in limits:
         if tags.get("admin_level") != t.get("nivell", "8"):
             continue
@@ -545,6 +547,7 @@ def descarrega_territori(t: dict, cache: str):
             # Els municipis oficials sempre porten codi (INE / INSEE); la resta són
             # altres entitats amb admin_level=8 que no compten.
             if not codi.startswith(prefixos):
+                descartats.append(f"{nom_de(tags)}({codi or 'sense codi'})")
                 continue
         elif lim_geom is not None and not lim_geom.contains(rp):
             continue  # municipi veí, fora del territori
@@ -615,6 +618,10 @@ def descarrega_territori(t: dict, cache: str):
         estranys = sorted(f"{m['nom']}({m.get('codi', '')})" for m in municipis if len(m.get("codi", "")) != 5)
         log(f"[{t['id']}] llargada dels codis {llargs}; codis no estàndard: {', '.join(estranys[:30])}")
     avis(f"[{t['id']}] {len(municipis)} municipis")
+    if t.get("esperats") and len(municipis) != t["esperats"]:
+        resum(f"[{t['id']}] ATENCIÓ: {len(municipis)} municipis, n'esperava {t['esperats']}. Trobats: "
+              + ", ".join(sorted(f"{m['nom']}({m.get('codi', '')})" for m in municipis))
+              + ". Sense codi a prop: " + ", ".join(sorted(descartats)[:40]))
     return municipis
 
 
