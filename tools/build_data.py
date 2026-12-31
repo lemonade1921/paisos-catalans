@@ -522,6 +522,32 @@ def codifica(g, tol: float) -> list[list[int]]:
 
 # ---------------------------------------------------------------- procés
 
+def afegeix_reserva(t: dict, municipis: list, prefixos) -> None:
+    """Afegeix els municipis oficials que falten a l'extracte (p. ex. una relació trencada a OSM)
+    amb la geometria desada a tools/reserva_municipis.json, mantenint-ne l'identificador."""
+    camí = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reserva_municipis.json")
+    if not os.path.exists(camí):
+        return
+    reserva = json.load(open(camí, encoding="utf-8"))
+    tenim = {m.get("codi") for m in municipis}
+    for codi, r in reserva.items():
+        if codi.startswith("_") or not codi.startswith(prefixos) or codi in tenim:
+            continue
+        anells = []
+        for a in r["r"]:
+            pts, x, y = [], 0, 0
+            for i in range(0, len(a), 2):
+                x, y = (a[0], a[1]) if i == 0 else (x + a[i], y + a[i + 1])
+                pts.append((x / Q, y / Q))
+            anells.append(Polygon(pts).buffer(0))
+        g = unary_union(anells)
+        municipis.append({
+            "osm": r["osm"], "nom": r["nom"], "cand": {norm(r["nom"])}, "geom": g,
+            "lat": r["lat"], "lon": r["lon"], "comarca": None, "codi": codi,
+        })
+        resum(f"[{t['id']}] {r['nom']} ({codi}) no és a l'extracte d'OSM: faig servir la geometria desada")
+
+
 def descarrega_territori(t: dict, cache: str):
     limits = limits_administratius(t["extractes"], cache)
     t["_limits"] = limits
@@ -617,6 +643,8 @@ def descarrega_territori(t: dict, cache: str):
             llargs[len(m.get("codi", ""))] = llargs.get(len(m.get("codi", "")), 0) + 1
         estranys = sorted(f"{m['nom']}({m.get('codi', '')})" for m in municipis if len(m.get("codi", "")) != 5)
         log(f"[{t['id']}] llargada dels codis {llargs}; codis no estàndard: {', '.join(estranys[:30])}")
+    if clau_codi:
+        afegeix_reserva(t, municipis, prefixos)
     avis(f"[{t['id']}] {len(municipis)} municipis")
     if t.get("esperats") and len(municipis) != t["esperats"]:
         resum(f"[{t['id']}] ATENCIÓ: {len(municipis)} municipis, n'esperava {t['esperats']}. Trobats: "
@@ -913,6 +941,13 @@ def main():
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(sortida, f, ensure_ascii=False, separators=(",", ":"))
+    # Els llocs visitats es desen per identificador: cap identificador publicat no pot desaparèixer
+    publicats_cami = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ids_publicats.json")
+    if os.path.exists(publicats_cami):
+        publicats = json.load(open(publicats_cami, encoding="utf-8"))
+        nous = {m["id"] for m in sortida["municipis"]}
+        perduts = sorted(f"{nom} ({i})" for i, nom in publicats.items() if i not in nous)
+        resum(f"Identificadors publicats que falten: {len(perduts)}" + (": " + ", ".join(perduts[:60]) if perduts else ""))
     resum(f"TOTAL {len(sortida['municipis'])} municipis, {len(sortida['comarques'])} comarques, "
           f"{len(sortida['vegueries'])} vegueries")
     if os.environ.get("GITHUB_ACTIONS"):
