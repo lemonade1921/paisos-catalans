@@ -5,6 +5,10 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -173,23 +175,13 @@ private fun AppAmbDades(vm: AppViewModel, geo: Geo, obre: String?, onObert: () -
 
     Scaffold(
         bottomBar = {
-            if (ambBarra) ShortNavigationBar {
-                Pestanya.entries.forEach { p ->
-                    ShortNavigationBarItem(
-                        selected = pestanya == p,
-                        onClick = { pestanya = p; comarca = null; ajustos = false },
-                        icon = {
-                            Box {
-                                Icon(if (pestanya == p) p.actiu else p.inactiu, contentDescription = null)
-                                if (p == Pestanya.JOC && jocPendent) {
-                                    androidx.compose.material3.Badge(Modifier.align(Alignment.TopEnd))
-                                }
-                            }
-                        },
-                        label = { Text(p.etiqueta) },
-                    )
-                }
-            }
+            if (ambBarra) BarraFlotant(
+                elements = Pestanya.entries.map {
+                    ElementBarra(it.etiqueta, it.actiu, it.inactiu, avis = it == Pestanya.JOC && jocPendent)
+                },
+                triat = pestanya.ordinal,
+                onTria = { pestanya = Pestanya.entries[it]; comarca = null; ajustos = false },
+            )
         },
     ) { padding ->
         Column(
@@ -198,7 +190,19 @@ private fun AppAmbDades(vm: AppViewModel, geo: Geo, obre: String?, onObert: () -
         ) {
             AnimatedContent(
                 targetState = Triple(ajustos, comarca, pestanya),
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = {
+                    // Canvi de pantalla amb rebot: la nova entra des del costat on és la seva pestanya
+                    val (aAju, aCom, aPes) = initialState
+                    val (nAju, nCom, nPes) = targetState
+                    val sentit = when {
+                        nAju != aAju -> if (nAju) 1 else -1
+                        nCom != aCom -> if (nCom != null) 1 else -1
+                        else -> nPes.ordinal.compareTo(aPes.ordinal)
+                    }
+                    (slideInHorizontally(Molla.posicio) { sentit * it / 5 } +
+                        scaleIn(Molla.suau(), initialScale = 0.94f) + fadeIn(tween(180))) togetherWith
+                        (slideOutHorizontally(Molla.posicio) { -sentit * it / 8 } + fadeOut(tween(120)))
+                },
                 label = "pantalla",
             ) { (aju, com, pes) ->
                 if (aju) {

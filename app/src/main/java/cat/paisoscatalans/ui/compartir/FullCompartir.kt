@@ -1,5 +1,6 @@
 package cat.paisoscatalans.ui.compartir
 
+import cat.paisoscatalans.ui.rebot
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -197,7 +198,7 @@ fun FullCompartir(
                                 .clip(forma)
                                 .background(Color(p.fons))
                                 .border(if (sel) 3.dp else 1.dp, if (sel) cs.primary else cs.outlineVariant, forma)
-                                .clickable(onClickLabel = p.etiqueta) { paleta = p },
+                                .rebot().clickable(onClickLabel = p.etiqueta) { paleta = p },
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(Modifier.size(16.dp).background(Color(p.visitat), CircleShape))
@@ -220,7 +221,7 @@ fun FullCompartir(
                         modifier = Modifier
                             .width(68.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .clickable(enabled = !deshabilitat) { desti = d }
+                            .rebot().clickable(enabled = !deshabilitat) { desti = d }
                             .padding(vertical = 4.dp),
                     ) {
                         Box(

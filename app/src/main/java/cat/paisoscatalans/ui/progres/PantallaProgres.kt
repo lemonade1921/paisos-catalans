@@ -1,5 +1,9 @@
 package cat.paisoscatalans.ui.progres
 
+import cat.paisoscatalans.ui.rebot
+import androidx.compose.ui.draw.rotate
+import androidx.compose.animation.animateContentSize
+import cat.paisoscatalans.ui.apareix
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -90,7 +94,7 @@ fun PantallaProgres(
                     Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         // Sempre en una sola línia: la mida de la lletra s'ajusta a l'espai
                         BasicText(
-                            "$nm de ${milers(geo.municipis.size)} municipis",
+                            "${milers(cat.paisoscatalans.ui.comptador(nm))} de ${milers(geo.municipis.size)} municipis",
                             style = MaterialTheme.typography.titleLarge.copy(color = cs.onPrimary),
                             maxLines = 1,
                             softWrap = false,
@@ -113,13 +117,16 @@ fun PantallaProgres(
                 Surface(
                     color = cs.surfaceContainer,
                     shape = formaGrup(i, geo.territoris.size),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .apareix(i + 2)
+                        .animateContentSize(cat.paisoscatalans.ui.Molla.suau()),
                 ) {
                     Column {
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .rebot().clickable {
                                     // Territoris d'una sola comarca (Andorra, el Carxe, l'Alguer):
                                     // s'obre directament la llista de municipis
                                     if (unaSola) onObreComarca(comarques.first().id)
@@ -145,19 +152,19 @@ fun PantallaProgres(
                                     )
                                 }
                             }
+                            // La fletxa gira amb rebot en obrir i tancar
+                            val gir by androidx.compose.animation.core.animateFloatAsState(
+                                if (esObert) 180f else 0f, cat.paisoscatalans.ui.Molla.rebot(), label = "fletxa",
+                            )
                             Icon(
-                                when {
-                                    unaSola -> Icons.AutoMirrored.Filled.KeyboardArrowRight
-                                    esObert -> Icons.Filled.ExpandLess
-                                    else -> Icons.Filled.ExpandMore
-                                },
+                                if (unaSola) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.ExpandMore,
                                 contentDescription = when {
                                     unaSola -> "Mostra els municipis"
                                     esObert -> "Amaga les comarques"
                                     else -> "Mostra les comarques"
                                 },
                                 tint = cs.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 12.dp),
+                                modifier = Modifier.padding(start = 12.dp).rotate(if (unaSola) 0f else gir),
                             )
                         }
                         if (esObert && !unaSola) {
@@ -173,7 +180,7 @@ fun PantallaProgres(
                                         Row(
                                             Modifier
                                                 .fillMaxWidth()
-                                                .clickable { onObreComarca(c.id) }
+                                                .rebot().clickable { onObreComarca(c.id) }
                                                 .padding(horizontal = 16.dp, vertical = 11.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {

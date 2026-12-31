@@ -1,5 +1,6 @@
 package cat.paisoscatalans.ui.benvinguda
 
+import cat.paisoscatalans.ui.rebot
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -244,7 +245,7 @@ private fun Opcio(icona: ImageVector, titol: String, text: String, destacada: Bo
     Surface(
         color = if (destacada) cs.primary else cs.surfaceContainerHigh,
         shape = RoundedCornerShape(28.dp),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().rebot().clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icona, contentDescription = null, tint = if (destacada) cs.onPrimary else cs.primary,

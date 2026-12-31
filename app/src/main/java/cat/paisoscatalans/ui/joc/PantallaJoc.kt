@@ -1,5 +1,7 @@
 package cat.paisoscatalans.ui.joc
 
+import cat.paisoscatalans.ui.rebot
+import cat.paisoscatalans.ui.apareix
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -167,7 +169,7 @@ fun PantallaJoc(
                                 Column(
                                     Modifier
                                         .fillMaxWidth()
-                                        .clickable {
+                                        .rebot().clickable {
                                             onEndevina(m.id)
                                             text = ""
                                             focus.clearFocus()
@@ -200,7 +202,10 @@ fun PantallaJoc(
             Surface(
                 color = if (encert) cs.primary else cs.surfaceContainer,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = cat.paisoscatalans.ui.Molla.posicio)
+                    .apareix(),
             ) {
                 Row(
                     Modifier.padding(start = 16.dp, end = 8.dp).height(56.dp),

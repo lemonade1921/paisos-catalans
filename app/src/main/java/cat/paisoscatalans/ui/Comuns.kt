@@ -5,6 +5,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,7 +95,8 @@ fun FilaProgres(
             Text("$fet / $total$unitat", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        LinearWavyProgressIndicator(progress = { f }, modifier = Modifier.fillMaxWidth())
+        val animada = fraccioAnimada(f)
+        LinearWavyProgressIndicator(progress = { animada }, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -103,8 +109,25 @@ fun Galeta(
     colorText: Color = MaterialTheme.colorScheme.onTertiaryContainer,
     forma: Shape = MaterialShapes.Cookie9Sided.toShape(),
 ) {
+    // Quan el valor canvia, la galeta fa un bot i un mig gir
+    val bot = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0.6f) }
+    val gir = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(-40f) }
+    androidx.compose.runtime.LaunchedEffect(text) {
+        if (bot.value == 1f) bot.snapTo(0.85f)
+        kotlinx.coroutines.coroutineScope {
+            launch { bot.animateTo(1f, androidx.compose.animation.core.spring(0.35f, androidx.compose.animation.core.Spring.StiffnessLow)) }
+            launch { gir.animateTo(gir.targetValue + 40f, androidx.compose.animation.core.spring(0.5f, androidx.compose.animation.core.Spring.StiffnessVeryLow)) }
+        }
+    }
     Box(
-        Modifier.size(mida).background(color, forma),
+        Modifier
+            .size(mida)
+            .graphicsLayer { scaleX = bot.value; scaleY = bot.value }
+            .drawBehind {
+                rotate(gir.value) {
+                    drawOutline(forma.createOutline(size, layoutDirection, this), color)
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
         Text(

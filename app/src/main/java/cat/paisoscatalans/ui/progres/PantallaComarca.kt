@@ -1,5 +1,6 @@
 package cat.paisoscatalans.ui.progres
 
+import cat.paisoscatalans.ui.rebot
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -136,10 +137,10 @@ fun PantallaComarca(
                 Surface(
                     color = cs.surfaceContainer,
                     shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().animateItem(placementSpec = cat.paisoscatalans.ui.Molla.posicio),
                 ) {
                     Row(
-                        Modifier.clickable { onCommuta(m.id) }.padding(horizontal = 8.dp, vertical = 6.dp),
+                        Modifier.rebot().clickable { onCommuta(m.id) }.padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = dia != null, onCheckedChange = { onCommuta(m.id) })

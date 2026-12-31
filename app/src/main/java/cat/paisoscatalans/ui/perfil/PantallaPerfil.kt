@@ -1,5 +1,10 @@
 package cat.paisoscatalans.ui.perfil
 
+import cat.paisoscatalans.ui.rebot
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import cat.paisoscatalans.ui.milers
+import cat.paisoscatalans.ui.comptador
+import cat.paisoscatalans.ui.apareix
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -104,7 +109,7 @@ fun Avatar(foto: Bitmap?, nom: String, mida: Dp, modifier: Modifier = Modifier, 
             .size(mida)
             .clip(MaterialShapes.Cookie9Sided.toShape())
             .background(cs.primaryContainer)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.rebot().clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         when {
@@ -219,10 +224,10 @@ fun PantallaPerfil(
 
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                Xifra("${progres.municipisVisitats.size}", "municipis", Modifier.weight(1f))
-                Xifra("${progres.comarquesVisitades.size}", "comarques", Modifier.weight(1f))
-                Xifra("${progres.vegueriesVisitades.size}", "vegueries", Modifier.weight(1f))
-                Xifra("$ratxa", "ratxa", Modifier.weight(1f))
+                Xifra(milers(comptador(progres.municipisVisitats.size)), "municipis", Modifier.weight(1f).apareix(0))
+                Xifra("${comptador(progres.comarquesVisitades.size)}", "comarques", Modifier.weight(1f).apareix(1))
+                Xifra("${comptador(progres.vegueriesVisitades.size)}", "vegueries", Modifier.weight(1f).apareix(2))
+                Xifra("${comptador(ratxa)}", "ratxa", Modifier.weight(1f).apareix(3))
             }
         }
 
@@ -237,8 +242,10 @@ fun PantallaPerfil(
             val llista = insignies.filter { it.categoria == cat }
             if (llista.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) { Seccio(cat.titol) }
-                items(llista, key = { it.id }) { ins ->
-                    TargetaInsignia(ins, formaDe(cat), iconaDe(cat)) { oberta = ins }
+                itemsIndexed(llista, key = { _, it -> it.id }) { n, ins ->
+                    Box(Modifier.apareix(n + 4)) {
+                        TargetaInsignia(ins, formaDe(cat), iconaDe(cat)) { oberta = ins }
+                    }
                 }
             }
         }
@@ -281,7 +288,7 @@ private fun TargetaInsignia(i: Insignia, forma: Shape, icona: ImageVector, onToc
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .clickable(onClickLabel = "Mostra la medalla", onClick = onToca)
+            .rebot().clickable(onClickLabel = "Mostra la medalla", onClick = onToca)
             .padding(vertical = 6.dp, horizontal = 2.dp),
     ) {
         Box(Modifier.size(72.dp).background(fons, forma), contentAlignment = Alignment.Center) {

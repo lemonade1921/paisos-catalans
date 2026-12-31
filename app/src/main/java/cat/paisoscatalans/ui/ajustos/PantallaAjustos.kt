@@ -1,5 +1,6 @@
 package cat.paisoscatalans.ui.ajustos
 
+import cat.paisoscatalans.ui.rebot
 import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
@@ -345,7 +346,7 @@ private fun Fila(
         shape = formaGrup(i, n),
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.rebot().clickable(onClick = onClick) else Modifier),
     ) {
         Column { contingut() }
     }

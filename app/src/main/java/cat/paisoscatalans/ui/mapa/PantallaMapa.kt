@@ -1,5 +1,7 @@
 package cat.paisoscatalans.ui.mapa
 
+import cat.paisoscatalans.ui.rebot
+import cat.paisoscatalans.ui.apareix
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.activity.compose.BackHandler
@@ -133,7 +135,7 @@ fun PantallaMapa(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text("Has visitat", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
-                        Text(milers(num), style = XifraGran, color = cs.primary)
+                        Text(milers(cat.paisoscatalans.ui.comptador(num)), style = XifraGran, color = cs.primary)
                         Text("de ${milers(total)} $unitat", style = MaterialTheme.typography.bodyLarge,
                             color = cs.onSurfaceVariant)
                     }
@@ -216,7 +218,7 @@ fun PantallaMapa(
                             Row(
                                 Modifier
                                     .fillMaxWidth()
-                                    .clickable {
+                                    .rebot().clickable {
                                         capa = Capa.MUNICIPIS
                                         seleccionat = m.id
                                         model.municipi[m.id]?.let { camera.centra(it.centre) }
@@ -241,12 +243,18 @@ fun PantallaMapa(
             // Fitxa de l'element seleccionat
             androidx.compose.animation.AnimatedVisibility(
                 visible = seleccionat != null,
-                enter = slideInVertically { it },
-                exit = slideOutVertically { it },
+                enter = slideInVertically(cat.paisoscatalans.ui.Molla.posicio) { it } +
+                    androidx.compose.animation.scaleIn(cat.paisoscatalans.ui.Molla.rebot(), initialScale = 0.85f),
+                exit = slideOutVertically(cat.paisoscatalans.ui.Molla.suau()) { it },
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {
                 val id = seleccionat
-                if (id != null) Fitxa(geo, progres, capa, id, estat, onCommuta, onObreComarca) { seleccionat = null }
+                // Cada element nou fa un petit bot quan el toques
+                if (id != null) androidx.compose.runtime.key(id) {
+                    Box(Modifier.apareix()) {
+                        Fitxa(geo, progres, capa, id, estat, onCommuta, onObreComarca) { seleccionat = null }
+                    }
+                }
             }
         }
     }

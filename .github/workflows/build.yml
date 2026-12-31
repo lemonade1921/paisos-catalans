@@ -49,6 +49,11 @@ jobs:
         if: hashFiles('app/src/main/assets/escuts/escuts.json') == ''
         run: python3 tools/escuts.py
 
+      - name: Icona (silueta dels Països Catalans)
+        run: |
+          python3 -m pip install -q --break-system-packages shapely
+          python3 tools/icona.py
+
       - name: Desa els extractes d'OSM
         if: steps.dades.outputs.cal == 'true' && always()
         uses: actions/cache/save@v4
